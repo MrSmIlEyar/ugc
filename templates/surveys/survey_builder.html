@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Конструктор опроса{% endblock %}
+
+{% block content %}
+    <section class="section-header">
+        <div>
+            <p class="eyebrow">Конструктор</p>
+            <h1>{{ survey.title }}</h1>
+            <p class="lead">{{ survey.description|default:"Описание пока не заполнено." }}</p>
+        </div>
+        <div class="card-actions">
+            <a class="button button-ghost" href="{% url 'surveys:survey-edit' survey.pk %}">Метаданные</a>
+            <a class="button button-ghost" href="{% url 'surveys:survey-detail' survey.pk %}">Публичная страница</a>
+            <a class="button button-secondary" href="{% url 'surveys:survey-stats' survey.pk %}">Статистика</a>
+            {% if survey.can_edit_structure %}
+                <a class="button button-primary" href="{% url 'surveys:question-create' survey.pk %}">Добавить вопрос</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="metric-grid">
+        <article class="metric-card">
+            <span class="muted">Статус</span>
+            <strong>{{ survey.get_status_display }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Вопросов</span>
+            <strong>{{ survey.question_count }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Начато</span>
+            <strong>{{ survey.stats.started_attempts }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Завершено</span>
+            <strong>{{ survey.stats.completed_attempts }}</strong>
+        </article>
+    </section>
+
+    {% if not survey.can_edit_structure %}
+        <div class="hint-box warning-box">
+            Структура опроса заблокирована: после начала ответов пользователей менять вопросы и варианты уже нельзя.
+        </div>
+    {% endif %}
+
+    <section class="stack">
+        {% for question in survey.questions.all %}
+            <article class="card">
+                <div class="card-topline">
+                    <span class="pill">Вопрос {{ question.position }}</span>
+                    <span class="muted">Ответов: {{ question.responses_count }}</span>
+                </div>
+                <h2>{{ question.text }}</h2>
+                {% if question.helper_text %}
+                    <p class="muted">{{ question.helper_text }}</p>
+                {% endif %}
+                <ol class="choice-list">
+                    {% for choice in question.choices.all %}
+                        <li>{{ choice.position }}. {{ choice.text }}</li>
+                    {% endfor %}
+                </ol>
+                <div class="card-actions">
+                    {% if survey.can_edit_structure %}
+                        <a href="{% url 'surveys:question-edit' survey.pk question.pk %}" class="button button-ghost">Редактировать</a>
+                        <form action="{% url 'surveys:question-delete' survey.pk question.pk %}" method="post" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="button button-danger">Удалить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <article class="empty-state">
+                <h3>Вопросы ещё не добавлены</h3>
+                <p>Начните с первого вопроса и задайте минимум два варианта ответа.</p>
+            </article>
+        {% endfor %}
+    </section>
+{% endblock %}

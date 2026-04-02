@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block content %}
+    <section class="question-shell">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Прохождение опроса</p>
+                <h1>{{ survey.title }}</h1>
+            </div>
+        </div>
+
+        <div class="progress-meta">
+            <span>Вопрос {{ progress.current_question_number }} из {{ progress.total_questions }}</span>
+            <span class="muted">{{ progress.percent_complete }}% завершено</span>
+        </div>
+        <div class="progress-bar">
+            <span style="width: {{ progress.percent_complete }}%;"></span>
+        </div>
+
+        <form method="post" class="card form-card">
+            {% csrf_token %}
+            <div class="card-topline">
+                <span class="pill">Вопрос {{ question.position }}</span>
+                <span class="muted">Ответов уже дано: {{ progress.answered_questions }}</span>
+            </div>
+            <h2>{{ question.text }}</h2>
+            {% if question.helper_text %}
+                <p class="muted">{{ question.helper_text }}</p>
+            {% endif %}
+
+            {% for error in form.non_field_errors %}
+                <div class="form-error">{{ error }}</div>
+            {% endfor %}
+
+            <ul class="radio-list">
+                {% for radio in form.choice %}
+                    <li>
+                        <label>
+                            {{ radio.tag }}
+                            <span>{{ radio.choice_label }}</span>
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% for error in form.choice.errors %}
+                <div class="form-error">{{ error }}</div>
+            {% endfor %}
+
+            <div class="card-actions">
+                <button type="submit" class="button button-primary">Сохранить ответ</button>
+                <a class="button button-ghost" href="{% url 'surveys:survey-detail' survey.id %}">К описанию</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

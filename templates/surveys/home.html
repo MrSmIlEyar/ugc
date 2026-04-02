@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Публичные опросы{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div>
+            <p class="eyebrow">Нагрузочно-устойчивые опросы на Django + DRF</p>
+            <h1>Создавайте опросы, проходите их по шагам и считайте статистику без тяжелых агрегаций на чтении.</h1>
+            <p class="lead">
+                Для скорости ответы пишутся в нормализованные таблицы, а агрегаты считаются инкрементально.
+                Это позволяет быстро отдавать следующий вопрос и дашборд автора даже под высоким потоком.
+            </p>
+        </div>
+    </section>
+
+    <section class="section-header">
+        <div>
+            <p class="eyebrow">Открытые опросы</p>
+            <h2>Что можно пройти прямо сейчас</h2>
+        </div>
+    </section>
+
+    <section class="card-grid">
+        {% for card in survey_cards %}
+            <article class="card">
+                <div class="card-topline">
+                    <span class="pill">{{ card.survey.question_count }} вопросов</span>
+                    <span class="muted">Автор: {{ card.survey.author.username }}</span>
+                </div>
+                <h3>{{ card.survey.title }}</h3>
+                <p>{{ card.survey.description|default:"Описание не задано." }}</p>
+                <div class="card-metrics">
+                    <span>Начато: {{ card.survey.stats.started_attempts }}</span>
+                    <span>Завершено: {{ card.survey.stats.completed_attempts }}</span>
+                </div>
+                <div class="card-actions">
+                    <a class="button button-ghost" href="{% url 'surveys:survey-detail' card.survey.pk %}">Подробнее</a>
+                    {% if user.is_authenticated %}
+                        {% if card.attempt and card.attempt.status == "completed" %}
+                            <a class="button button-secondary" href="{% url 'surveys:survey-take' card.survey.pk %}">Результат</a>
+                        {% elif card.attempt %}
+                            <a class="button button-primary" href="{% url 'surveys:survey-take' card.survey.pk %}">Продолжить</a>
+                        {% else %}
+                            <a class="button button-primary" href="{% url 'surveys:survey-take' card.survey.pk %}">Начать</a>
+                        {% endif %}
+                    {% else %}
+                        <a class="button button-primary" href="{% url 'login' %}?next={% url 'surveys:survey-take' card.survey.pk %}">Войти и пройти</a>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <article class="empty-state">
+                <h3>Пока нет опубликованных опросов</h3>
+                <p>Создайте первый черновик в кабинете и опубликуйте его после настройки вопросов.</p>
+            </article>
+        {% endfor %}
+    </section>
+
+    {% if is_paginated %}
+        <nav class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="button button-ghost">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="button button-ghost">Вперёд</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

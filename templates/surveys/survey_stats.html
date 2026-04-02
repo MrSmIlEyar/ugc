@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика опроса{% endblock %}
+
+{% block content %}
+    <section class="section-header">
+        <div>
+            <p class="eyebrow">Аналитика</p>
+            <h1>{{ survey.title }}</h1>
+        </div>
+        <div class="card-actions">
+            <a class="button button-ghost" href="{% url 'surveys:survey-builder' survey.id %}">Конструктор</a>
+            <a class="button button-secondary" href="{% url 'surveys:api-stats' survey.id %}">JSON API</a>
+        </div>
+    </section>
+
+    <section class="metric-grid">
+        <article class="metric-card">
+            <span class="muted">Начатых прохождений</span>
+            <strong>{{ started_attempts }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Завершённых прохождений</span>
+            <strong>{{ completed_attempts }}</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Completion rate</span>
+            <strong>{{ completion_rate }}%</strong>
+        </article>
+        <article class="metric-card">
+            <span class="muted">Среднее время</span>
+            <strong>{{ average_completion_display }}</strong>
+        </article>
+    </section>
+
+    <section class="stack">
+        {% for question in questions %}
+            <article class="card">
+                <div class="card-topline">
+                    <span class="pill">Вопрос {{ question.position }}</span>
+                    <span class="muted">Всего ответов: {{ question.responses_count }}</span>
+                </div>
+                <h2>{{ question.text }}</h2>
+                <p class="muted">
+                    Популярный ответ:
+                    {% if question.popular_choices %}
+                        {{ question.popular_choices|join:", " }}
+                    {% else %}
+                        ответов пока нет
+                    {% endif %}
+                </p>
+
+                <div class="table-wrap">
+                    <table class="stats-table">
+                        <thead>
+                        <tr>
+                            <th>Вариант</th>
+                            <th>Порядок</th>
+                            <th>Количество</th>
+                            <th>Доля</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for choice in question.choices %}
+                            <tr>
+                                <td>{{ choice.text }}</td>
+                                <td>{{ choice.position }}</td>
+                                <td>{{ choice.responses_count }}</td>
+                                <td>{{ choice.share_percent }}%</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        {% empty %}
+            <article class="empty-state">
+                <h3>Статистика пока пустая</h3>
+                <p>Ответы появятся после первых прохождений пользователей.</p>
+            </article>
+        {% endfor %}
+    </section>
+{% endblock %}

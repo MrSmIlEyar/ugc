@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Выход{% endblock %}
+
+{% block content %}
+    <section class="result-hero">
+        <p class="eyebrow">Сеанс завершен</p>
+        <h1>Вы вышли из системы</h1>
+        <p class="lead">Можно вернуться к публичным опросам или снова авторизоваться.</p>
+        <div class="card-actions">
+            <a href="{% url 'surveys:home' %}" class="button button-primary">На главную</a>
+            <a href="{% url 'login' %}" class="button button-ghost">Войти снова</a>
+        </div>
+    </section>
+{% endblock %}

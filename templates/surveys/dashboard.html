@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Кабинет{% endblock %}
+
+{% block content %}
+    <section class="section-header">
+        <div>
+            <p class="eyebrow">Рабочее пространство</p>
+            <h1>Кабинет автора и респондента</h1>
+        </div>
+        <a class="button button-primary" href="{% url 'surveys:survey-create' %}">Создать опрос</a>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Мои опросы</h2>
+                <span class="muted">{{ authored_surveys|length }} шт.</span>
+            </div>
+            {% for survey in authored_surveys %}
+                <article class="list-item">
+                    <div>
+                        <h3>{{ survey.title }}</h3>
+                        <p class="muted">{{ survey.get_status_display }} • {{ survey.question_count }} вопросов</p>
+                    </div>
+                    <div class="list-actions">
+                        <a href="{% url 'surveys:survey-builder' survey.pk %}" class="button button-ghost">Конструктор</a>
+                        <a href="{% url 'surveys:survey-stats' survey.pk %}" class="button button-ghost">Статистика</a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state compact">
+                    <h3>У вас ещё нет опросов</h3>
+                    <p>Создайте первый черновик и настройте порядок вопросов и вариантов.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Мои прохождения</h2>
+                <span class="muted">{{ respondent_attempts|length }} шт.</span>
+            </div>
+            {% for attempt in respondent_attempts %}
+                <article class="list-item">
+                    <div>
+                        <h3>{{ attempt.survey.title }}</h3>
+                        <p class="muted">
+                            {{ attempt.get_status_display }} • {{ attempt.answered_questions_count }}/{{ attempt.survey.question_count }}
+                        </p>
+                    </div>
+                    <div class="list-actions">
+                        <a href="{% url 'surveys:survey-take' attempt.survey.pk %}" class="button button-secondary">
+                            {% if attempt.status == "completed" %}Посмотреть{% else %}Продолжить{% endif %}
+                        </a>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state compact">
+                    <h3>Вы пока не проходили опросы</h3>
+                    <p>Публичные опросы доступны на главной странице.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

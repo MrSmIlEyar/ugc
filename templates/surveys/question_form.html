@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Редактирование вопроса{% else %}Новый вопрос{% endif %}{% endblock %}
+
+{% block content %}
+    <section class="form-shell">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Конструктор вопроса</p>
+                <h1>{% if is_edit %}Редактирование вопроса{% else %}Новый вопрос{% endif %}</h1>
+            </div>
+            <a class="button button-ghost" href="{% url 'surveys:survey-builder' survey.pk %}">К опросу</a>
+        </div>
+
+        <form method="post" class="card form-card">
+            {% csrf_token %}
+            {{ formset.management_form }}
+
+            {% for error in form.non_field_errors %}
+                <div class="form-error">{{ error }}</div>
+            {% endfor %}
+            {% for error in formset.non_form_errors %}
+                <div class="form-error">{{ error }}</div>
+            {% endfor %}
+
+            {% for field in form %}
+                <div class="form-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <section class="subform-grid">
+                {% for choice_form in formset.forms %}
+                    <article class="subform">
+                        {{ choice_form.id }}
+                        <div class="form-row">
+                            <label for="{{ choice_form.text.id_for_label }}">Вариант ответа</label>
+                            {{ choice_form.text }}
+                            {% for error in choice_form.text.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-row">
+                            <label for="{{ choice_form.position.id_for_label }}">Порядок</label>
+                            {{ choice_form.position }}
+                            {% for error in choice_form.position.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% if choice_form.instance.pk %}
+                            <label class="checkbox-row">
+                                {{ choice_form.DELETE }}
+                                <span>Удалить этот вариант</span>
+                            </label>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </section>
+
+            <div class="card-actions">
+                <button type="submit" class="button button-primary">Сохранить вопрос</button>
+                <a class="button button-ghost" href="{% url 'surveys:survey-builder' survey.pk %}">Отмена</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

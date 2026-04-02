@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Настройка опроса{% endblock %}
+
+{% block content %}
+    <section class="form-shell">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">Шаг 1</p>
+                <h1>{% if object %}Редактирование опроса{% else %}Создание опроса{% endif %}</h1>
+            </div>
+        </div>
+
+        <form method="post" class="card form-card">
+            {% csrf_token %}
+            {% for error in form.non_field_errors %}
+                <div class="form-error">{{ error }}</div>
+            {% endfor %}
+
+            {% for field in form %}
+                <div class="form-row">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="muted">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <div class="hint-box">
+                Публикация доступна только после добавления хотя бы одного вопроса и минимум двух вариантов ответа для каждого вопроса.
+            </div>
+
+            <div class="card-actions">
+                <button type="submit" class="button button-primary">Сохранить</button>
+                <a href="{% url 'surveys:dashboard' %}" class="button button-ghost">Назад</a>
+            </div>
+        </form>
+    </section>
+{% endblock %}

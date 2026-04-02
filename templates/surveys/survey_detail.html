@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey.title }}{% endblock %}
+
+{% block content %}
+    <article class="detail-hero">
+        <div>
+            <p class="eyebrow">Опрос</p>
+            <h1>{{ survey.title }}</h1>
+            <p class="lead">{{ survey.description|default:"Описание отсутствует." }}</p>
+        </div>
+        <div class="detail-side">
+            <div class="metric-card">
+                <span class="muted">Автор</span>
+                <strong>{{ survey.author.username }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="muted">Вопросов</span>
+                <strong>{{ survey.question_count }}</strong>
+            </div>
+            <div class="metric-card">
+                <span class="muted">Прохождений</span>
+                <strong>{{ survey.stats.completed_attempts }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <section class="card">
+        {% if survey.status == "draft" %}
+            <div class="hint-box warning-box">
+                Этот опрос ещё не опубликован и виден только автору.
+            </div>
+        {% endif %}
+
+        <div class="card-actions">
+            {% if user.is_authenticated %}
+                {% if attempt and attempt.status == "completed" %}
+                    <a class="button button-secondary" href="{% url 'surveys:survey-take' survey.pk %}">Посмотреть результат</a>
+                {% elif attempt %}
+                    <a class="button button-primary" href="{% url 'surveys:survey-take' survey.pk %}">Продолжить прохождение</a>
+                {% else %}
+                    <a class="button button-primary" href="{% url 'surveys:survey-take' survey.pk %}">Начать опрос</a>
+                {% endif %}
+            {% else %}
+                <a class="button button-primary" href="{% url 'login' %}?next={% url 'surveys:survey-take' survey.pk %}">Войти, чтобы пройти</a>
+            {% endif %}
+
+            {% if user.is_authenticated and survey.author_id == user.id %}
+                <a class="button button-ghost" href="{% url 'surveys:survey-builder' survey.pk %}">Конструктор</a>
+                <a class="button button-ghost" href="{% url 'surveys:survey-stats' survey.pk %}">Статистика</a>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
